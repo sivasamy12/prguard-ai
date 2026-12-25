@@ -1,0 +1,26 @@
+name: PRGuard
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Review Python changes using the base revision
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git show "$BASE:prguard.py" > "$RUNNER_TEMP/prguard.py"
+          python3 -I "$RUNNER_TEMP/prguard.py" --base "$BASE" --head "$HEAD" --markdown "$GITHUB_STEP_SUMMARY" --json "$RUNNER_TEMP/review.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prguard-report
+          path: ${{ runner.temp }}/review.json

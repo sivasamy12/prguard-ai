@@ -1,0 +1,17 @@
+name: Tests
+on: [push]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python prguard.py --demo --markdown EXAMPLE.md && git diff --exit-code EXAMPLE.md
+      - run: python prguard.py --markdown "$GITHUB_STEP_SUMMARY"
